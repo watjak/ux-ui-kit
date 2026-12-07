@@ -1,0 +1,43 @@
+# Changelog
+
+## 0.1.2
+
+- Core: `measurePage` now measures menu items and other ARIA controls (`[role=menuitem]`, `menuitemcheckbox`,
+  `menuitemradio`, `option`, `checkbox`, `radio`) and `textarea`. Before, a screen with an open menu whose items are
+  `div role=menuitem` had no target at all and `summarize` marked it a load error (found on the first project's cycle menu).
+- Core: a form control that is visually hidden (a box of 1 px or less, as in a styled switch or checkbox) is
+  measured by its largest visible `<label>`, and the target carries `via: 'label'`. Before, such a switch dropped
+  out of the touch-target check (the first project's settings and employee switches).
+
+## 0.1.1
+
+- Skills: one severity rule in `ux-audit`, `ui-audit` and `design`. A kit P1 (a wrong write, a person left
+  believing something false, and for `ui-audit` unreadable or untappable) is a floor that a rule file never
+  grades lower; otherwise the rule file may raise a level and name its tasks and personas. Rule templates say
+  the same, and a test checks each skill states it.
+- Skills: `ux-audit` walkthrough gives every form an unreadable-value mistake and a where-does-it-apply check
+  (fix after the first parity run); `design` gains the copy and glossary step, entering-values and
+  keyboard rules; `ui-audit` reads the spec and audits a canvas board before code and takes `commands.contrast`;
+  `ux-init` remedies say it ships in round 3.
+- `ux-gate`: `--persona-prefix` and `--task-prefix` check that the personas field holds an id of each kind;
+  the exit codes (0, 1, 2) are documented.
+- Core: `checkPairs` reports an unknown `kind` instead of passing; `findWalks` keeps the `idPattern` flags;
+  `parseTasks` returns `duplicates` and `checkSync` reports them; `compareBaselineDetailed` returns a `kind`
+  (`over`, `new`, `stale`) per problem, with `compareBaseline` unchanged; `summarize` marks a run that did not
+  load (`status`, `loadError` or no controls) and counts `loadErrors`; `ux-budgets` exits 2 on an unreadable
+  file; `walk` patches a subclass of an already patched prototype.
+- Package: the root export re-exports every module except `walk`; `./package.json` is exported; `walk` types no
+  longer import `playwright-core`; `config.d.ts` types the fields the skills read.
+- Docs: the adapter READMEs say what the first Electron project actually uses (walk, sync, tasks, ratchet, contrast) and mark the
+  measure piece unverified; the budgets command and tasks path examples are corrected; the README lists what is
+  inside and notes that the private repo needs GitHub access for both install routes.
+- Parity notes (kept in a private notes repo) state that the measure rows compare the first project's own script, and that clean run 2 followed
+  a fix written from the same screens.
+
+## 0.1.0
+
+- Repo skeleton, plugin manifests and the dependency-free core: `tasks`, `sync`, `walk`, `ratchet`
+  (Tailwind packs), `contrast`, `config` and `measure`, plus the `ux-budgets` bin.
+- Skills `ux-audit`, `ui-audit`, `design` and `ux-gate`, with rule-file templates and the PR-body checker.
+- Electron and web Playwright adapter notes.
+- Parity run on the first Electron project: deterministic checks equal, golden 4/4 on the second clean run, seeded 3/3.

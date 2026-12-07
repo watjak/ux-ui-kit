@@ -1,0 +1,14 @@
+{
+  "name": "ux-ui-kit",
+  "owner": {
+    "name": "wj"
+  },
+  "description": "Private marketplace for the ux-ui-kit plugin",
+  "plugins": [
+    {
+      "name": "ux-ui-kit",
+      "source": "./plugins/ux-ui-kit",
+      "description": "UX and UI audit and design skills with a shared budget core"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync, existsSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { SKELETON } from '../core/config.mjs'
+
+const root = new URL('../plugins/ux-ui-kit/', import.meta.url).pathname
+const skillsDir = join(root, 'skills')
+const SKILLS = ['ux-audit', 'ui-audit', 'design', 'ux-gate']
+const RULED = ['ux-audit', 'ui-audit', 'design']
+const THAI = /[฀-๿]/
+// Project words a generic skill must not carry. Latin words match whole words, case as written.
+const BANNED = [/\bNoina\b/, /\bTimeDeck\b/, /\bLINE\b/, /\bLIFF\b/, /น้อง/, /แมว/]
+
+function files(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)],
+  )
+}
+
+function frontmatter(text) {
+  const m = /^---\n([\s\S]*?)\n---\n/.exec(text)
+  assert.ok(m, 'SKILL.md opens with a frontmatter block')
+  const fields = {}
+  for (const line of m[1].split('\n')) {
+    const f = /^(\w+):\s*(.*)$/.exec(line)
+    if (f) fields[f[1]] = f[2].replace(/^"(.*)"$/, '$1')
+  }
+  return fields
+}
+
+const skill = (name) => readFileSync(join(skillsDir, name, 'SKILL.md'), 'utf8')
+
+for (const name of SKILLS) {
+  test(`${name}: frontmatter has its bare name and a description with a Thai trigger`, () => {
+    const fm = frontmatter(skill(name))
+    assert.equal(fm.name, name)
+    assert.ok(fm.description, 'description is set')
+    assert.ok(fm.description.length <= 1024, 'description fits 1024 characters')
+    assert.match(fm.description, /^Use when/)
+    assert.match(fm.description, THAI)
+  })
+}
+
+test('no skill file names a project', () => {
+  for (const file of files(skillsDir)) {
+    const text = readFileSync(file, 'utf8')
+    for (const word of BANNED) {
+      assert.doesNotMatch(text, word, `${relative(root, file)} contains ${word}`)
+    }
+  }
+})
+
+for (const name of RULED) {
+  test(`${name}: reads the config and its rule file, and stops when either is missing`, () => {
+    const text = skill(name)
+    assert.ok(text.includes('.ux-ui-kit/config.json'), 'names the config file')
+    assert.ok(text.includes(`.ux-ui-kit/rules/${name}.md`), 'names its rule file')
+    assert.ok(text.includes(`requireRules('.', '${name}')`), 'gives the requireRules check')
+    assert.match(text, /run ux-init/)
+    assert.match(text, /\bstop\b/i)
+    for (const heading of SKELETON) assert.ok(text.includes(heading), `names ${heading}`)
+  })
+
+  test(`${name}: its rule template has the six skeleton headings in order`, () => {
+    const file = join(root, 'templates', 'rules', `${name}.md`)
+    assert.ok(existsSync(file), `templates/rules/${name}.md exists`)
+    const lines = readFileSync(file, 'utf8').split('\n').map((l) => l.trim())
+    const at = SKELETON.map((h) => lines.indexOf(h))
+    assert.ok(at.every((i) => i >= 0), 'every heading present')
+    assert.deepEqual([...at].sort((a, b) => a - b), at, 'headings in skeleton order')
+  })
+}
+
+test('ux-gate reads the config and points at its script', () => {
+  const text = skill('ux-gate')
+  assert.ok(text.includes('.ux-ui-kit/config.json'))
+  assert.match(text, /run ux-init/)
+  assert.ok(text.includes('scripts/check-pr-body.mjs'))
+})
+
+test('the skills state the precedence order', () => {
+  for (const name of SKILLS) {
+    assert.match(skill(name), /AGENTS\.md.*CLAUDE\.md|CLAUDE\.md.*AGENTS\.md/, `${name} names the project files first`)
+  }
+})
+
+test('ux-audit keeps the stress walks and the script-workaround check, with template prompts', () => {
+  const text = skill('ux-audit')
+  for (const s of ['Heavy-data walk', 'Slow-device walk', 'works around']) assert.ok(text.includes(s), s)
+  const tpl = readFileSync(join(root, 'templates', 'rules', 'ux-audit.md'), 'utf8')
+  for (const s of ['heavy-data walk', 'slow-device walk', 'work around']) assert.ok(tpl.includes(s), s)
+})
+
+test('design keeps the words step: buttons name the result, glossary entry in the same change', () => {
+  const text = skill('design')
+  assert.ok(text.includes('paths.glossary'))
+  assert.match(text, /Buttons name the result/)
+  assert.match(text, /new concept gets its glossary\s+entry in the same change/)
+  assert.ok(readFileSync(join(root, 'templates', 'rules', 'design.md'), 'utf8').includes('glossary'))
+})
+
+// Wordings the pressure scenarios showed tempt an agent to run on generic defaults.
+const FALLBACK = [/\brefine/i, /without it these are the defaults/i, /generic P1–P4 otherwise/i, /generic defaults/i]
+
+for (const name of RULED) {
+  test(`${name}: urgency never waives the pre-check, and no wording offers a fallback`, () => {
+    const text = skill(name)
+    assert.match(text, /Urgency never waives/)
+    for (const word of ['ด่วน', 'skip steps', 'just do it']) assert.ok(text.includes(word), word)
+    for (const phrase of FALLBACK) assert.doesNotMatch(text, phrase)
+  })
+
+  test(`${name}: names the remedy and makes reading the headings the check`, () => {
+    const text = skill(name)
+    assert.ok(text.includes(`templates/rules/${name}.md`), 'names the template to copy')
+    assert.match(text, /or run ux-init/)
+    assert.match(text, /check its headings yourself/)
+    assert.match(text, /convenience and never replaces reading the file/)
+  })
+}
+
+for (const name of [...RULED]) {
+  test(`${name}: states the P1 floor the rule file cannot lower`, () => {
+    const text = skill(name)
+    assert.match(text, /P1 floor/)
+    assert.match(text, /never grade[sd]? (?:such a finding|a P1)[^.]*lower|never grades a P1 lower/i)
+  })
+}
+
+test('the rule templates say a kit P1 is never graded lower', () => {
+  for (const name of RULED) {
+    const text = readFileSync(join(root, 'templates', 'rules', `${name}.md`), 'utf8')
+    const severity = text.slice(text.indexOf('## Severity'), text.indexOf('## Output contract'))
+    assert.match(severity, /never (?:graded|grade)[^.]*lower|never graded below P1/i, `${name} template`)
+  }
+})

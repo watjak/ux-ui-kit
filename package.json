@@ -1,0 +1,25 @@
+{
+  "name": "ux-ui-kit",
+  "version": "0.1.2",
+  "private": true,
+  "description": "Private Claude Code plugin and dependency-free core for UX and UI audits",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "main": "./core/index.mjs",
+  "types": "./core/index.d.ts",
+  "exports": {
+    ".": { "types": "./core/index.d.ts", "default": "./core/index.mjs" },
+    "./tasks": { "types": "./core/tasks.d.ts", "default": "./core/tasks.mjs" },
+    "./sync": { "types": "./core/sync.d.ts", "default": "./core/sync.mjs" },
+    "./walk": { "types": "./core/walk.d.ts", "default": "./core/walk.mjs" },
+    "./ratchet": { "types": "./core/ratchet.d.ts", "default": "./core/ratchet.mjs" },
+    "./contrast": { "types": "./core/contrast.d.ts", "default": "./core/contrast.mjs" },
+    "./config": { "types": "./core/config.d.ts", "default": "./core/config.mjs" },
+    "./package.json": "./package.json",
+    "./measure": { "types": "./core/measure.d.ts", "default": "./core/measure.mjs" }
+  },
+  "bin": { "ux-budgets": "core/bin/ux-budgets.mjs" },
+  "scripts": { "test": "node --test \"test/**/*.test.mjs\"" },
+  "peerDependencies": { "playwright-core": ">=1.40" },
+  "peerDependenciesMeta": { "playwright-core": { "optional": true } }
+}

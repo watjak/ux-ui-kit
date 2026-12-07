@@ -1,0 +1,49 @@
+export type Surface = {
+  name: string
+  /** Walk method: an adapter name, `catalog` (read a reply catalog) or `manual`. */
+  walk: string
+  touchFloor: number
+  viewports: [number, number][]
+}
+export type Paths = {
+  research?: string
+  patterns?: string
+  baseline?: string
+  /** The tasks file (budgets table). */
+  tasks?: string
+  personas?: string
+  journeys?: string
+  hig?: string
+  glossary?: string
+  /** Where audit reports are saved. */
+  audits?: string
+  designLanguage?: string
+  tokens?: string
+  spec?: string
+  [key: string]: string | undefined
+}
+export type Config = {
+  language: string
+  touchFloor: number
+  textScales: number[]
+  themes: string[]
+  paths: Paths
+  /** Persona ids that get the audit's daily-task severity. */
+  primaryPersonas?: string[]
+  /** Commands the skills run: `budgets`, `measure`, `lint`, `contrast`, `test`. */
+  commands?: { budgets?: string; measure?: string; lint?: string; contrast?: string; test?: string }
+  /** Prefixes for the ids the PR gate looks for in the personas-and-tasks field. */
+  idPrefixes?: { persona?: string; task?: string }
+  /** URL of the design canvas, or null when the project has none. */
+  canvas?: string | null
+  /** Route of the gallery page that renders every shared part, or null. */
+  gallery?: string | null
+  /** A reference product to compare with. */
+  reference?: { name?: string; shots?: string }
+  /** Defaults to one surface built from the top-level platform, adapter, touchFloor and viewports. */
+  surfaces: Surface[]
+  [key: string]: unknown
+}
+export const SKELETON: string[]
+export function loadConfig(dir: string): Config
+export function requireRules(dir: string, skill: string): string

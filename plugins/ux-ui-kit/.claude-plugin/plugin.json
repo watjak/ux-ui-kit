@@ -1,0 +1,8 @@
+{
+  "name": "ux-ui-kit",
+  "version": "0.1.2",
+  "description": "UX and UI audit and design skills with a shared budget core",
+  "author": { "name": "wj" },
+  "repository": "https://github.com/watjak/ux-ui-kit",
+  "license": "UNLICENSED"
+}
