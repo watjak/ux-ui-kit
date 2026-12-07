@@ -49,6 +49,11 @@ Two mistakes every form gets, whatever else you try:
 - **A change that lands somewhere else.** After a save, check where it applies: the item shown, the open period, or only
   new ones. If applying it where the person expects needs a follow-up action, check that action outlives the toast that
   offers it; a way forward that exists only in a toast that disappears is a finding.
+- **Trace every write.** For every button or chip on a surface you judge from code (a card, a notification, a message
+  with no render), trace the handler to what it writes. List each tap's writes before you judge it. Never assume what
+  a tap excludes.
+- **Same facts on every surface.** The same item shown on two surfaces shows the same facts (amount, dose, time, who).
+  A fact dropped on one surface is a finding.
 
 ## Walking a journey
 

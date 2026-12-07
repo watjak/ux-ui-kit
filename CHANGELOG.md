@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.4
+
+- ux-audit walkthrough: two method lines. Trace every write of a button or chip on a surface judged from code, and
+  show the same facts (amount, dose, time, who) for the same item on every surface.
+
 ## 0.1.3
 
 - Core: `checkSync` names a task listed under Over budget today that has no `walkOver`. Before, such a line passed
