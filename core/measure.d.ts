@@ -32,7 +32,10 @@ export interface MeasureRun {
   /** Set when the page failed to load another way. */
   loadError?: boolean
 }
-/** Self-contained: safe to pass to `page.evaluate`. Reads `window.__UX_UI_KIT_FLOOR__` (default 44) and `window.__UX_UI_KIT_NAV__`. */
+/**
+ * Self-contained: safe to pass to `page.evaluate`. Reads `window.__UX_UI_KIT_FLOOR__` (default 44), `window.__UX_UI_KIT_NAV__`,
+ * and optionally `window.__UX_UI_KIT_TARGETS__` (control selector) and `window.__UX_UI_KIT_LABELS__` (`false`: no label stand-ins).
+ */
 export function measurePage(): PageMeasure
 export function summarize(
   results: MeasureRun[],

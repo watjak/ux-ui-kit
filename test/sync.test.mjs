@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parseTasks } from '../core/tasks.mjs'
-import { findWalks, checkSync } from '../core/sync.mjs'
+import { findWalks, checkSync, unreadWalks } from '../core/sync.mjs'
 
 const idPattern = /T\d+[a-z]?/
 const table = (rows, over = [], not = []) =>
@@ -102,4 +102,38 @@ test('a walkOver with no Over budget line is named once, and is not also reporte
 test('checkSync accepts a tasks object without duplicates (hand-built)', () => {
   const t = { budgets: new Map([['T1', 3]]), over: new Map(), notWalked: new Map() }
   assert.deepEqual(checkSync(t, [{ id: 'T1', budget: 3, over: false, path: 'a' }]), [])
+})
+
+test('an Over budget line with no walkOver is named', () => {
+  const t = parse(table(['| T1 | a | b | ≤ 3 actions |'], ['- T1: 4 / 3 · fix']))
+  const e = checkSync(t, [])
+  assert.equal(e.length, 1)
+  assert.match(e[0], /T1.*Over budget today.*no walkOver/)
+})
+
+test('a deleted walk leaves its task in none of the places', () => {
+  const t = parse(table(['| T1 | a | b | ≤ 3 actions |', '| T2 | a | b | ≤ 2 actions |']))
+  const e = checkSync(t, [{ id: 'T1', budget: 3, over: false, path: 'a' }])
+  assert.equal(e.length, 1)
+  assert.match(e[0], /T2.*none/)
+})
+
+test('unreadWalks names a walk whose id or budget is not a literal', () => {
+  const text = [
+    "walk('T1', 3, async () => {})",
+    'walk(id, 3, async () => {})',
+    "walkOver('T2', budget, async () => {})",
+    "walk(\n  'T3',\n  2,\n  async () => {})",
+    "walk('self', 99, async () => {})",
+    'function walk(id: string, budget: number) {}',
+    "const n = x.walk('T9')",
+  ].join('\n')
+  const e = unreadWalks([{ path: 'a.ts', text }], { idPattern })
+  assert.equal(e.length, 2)
+  assert.match(e[0], /^a\.ts:2: walk\(/)
+  assert.match(e[1], /^a\.ts:3: walkOver\(/)
+})
+
+test('unreadWalks gives nothing when every walk is literal', () => {
+  assert.deepEqual(unreadWalks([{ path: 'a.ts', text: "walk('T1', 3, f)\nwalkOver(\"T2\", 5, g)" }], { idPattern }), [])
 })

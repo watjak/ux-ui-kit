@@ -48,7 +48,7 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { loadConfig } from 'ux-ui-kit/config'
 import { parseTasks } from 'ux-ui-kit/tasks'
-import { checkSync, findWalks } from 'ux-ui-kit/sync'
+import { checkSync, findWalks, unreadWalks } from 'ux-ui-kit/sync'
 
 const idPattern = /^N?\d+[a-z]?$/                       // the project's task ids
 it('every task budget matches its walk', () => {
@@ -58,6 +58,7 @@ it('every task budget matches its walk', () => {
     .filter((f) => f.endsWith('.spec.ts'))
     .map((f) => ({ path: `e2e/${f}`, text: readFileSync(join(dir, f), 'utf8') }))
   expect(checkSync(parseTasks(md, { idPattern }), findWalks(files, { idPattern }))).toEqual([])
+  expect(unreadWalks(files, { idPattern })).toEqual([])
 })
 ```
 

@@ -21,6 +21,30 @@ export function findWalks(files, { idPattern }) {
   return out
 }
 
+/**
+ * Every `walk(` / `walkOver(` call that `findWalks` cannot read, as one error each: an id or a budget that is not a
+ * literal (`walk(id, 3, …)`, `walk('T1', n, …)`), so no walk escapes the budget check. A call whose id is a literal
+ * that does not match `idPattern` (a counter self-test such as `walk('self', 99, …)`) is not a task and is skipped.
+ * @param {{ path: string, text: string }[]} files
+ * @param {{ idPattern: RegExp }} opts
+ */
+export function unreadWalks(files, { idPattern }) {
+  const id = anchored(idPattern)
+  const errors = []
+  for (const { path, text } of files) {
+    // A declaration (`function walk(`) or a method (`x.walk(`) is not a call of the kit's walk.
+    for (const m of text.matchAll(/(?<![\w.$])(?<!function\s+)(walk|walkOver)\(/g)) {
+      const rest = text.slice(m.index + m[0].length)
+      const lit = /^\s*(['"])([^'"]*)\1\s*,/.exec(rest)
+      if (lit && !id.test(lit[2])) continue
+      if (lit && /^\s*(\d+)\s*,/.test(rest.slice(lit[0].length))) continue
+      const line = text.slice(0, m.index).split('\n').length
+      errors.push(`${path}:${line}: ${m[1]}( needs a literal id and budget, as ${m[1]}('<id>', <number>, …)`)
+    }
+  }
+  return errors
+}
+
 /** One readable error per problem; [] when tasks.md and the walks agree. */
 export function checkSync(tasks, walks) {
   const errors = []
@@ -43,6 +67,8 @@ export function checkSync(tasks, walks) {
   }
   for (const id of tasks.over.keys()) {
     if (!tasks.budgets.has(id)) errors.push(`${id}: listed under Over budget today but not in the tasks table`)
+    // An Over budget line is kept honest by its walkOver, which fails once the task fits.
+    else if (!overWalk.has(id) && !plain.has(id)) errors.push(`${id}: listed under Over budget today but has no walkOver`)
   }
   for (const id of tasks.notWalked.keys()) {
     if (!tasks.budgets.has(id)) errors.push(`${id}: listed under Not walked yet but not in the tasks table`)

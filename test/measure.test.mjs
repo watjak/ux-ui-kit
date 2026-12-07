@@ -201,3 +201,23 @@ test('measurePage: a visible input keeps its own box even when it has a label', 
   install({ controls: [control('Name', rect(16, 20, 200, 40), { tagName: 'INPUT', matches: () => true, labels: [label] })] })
   assert.deepEqual(measurePage().targets, [{ name: 'Name', w: 200, h: 40 }])
 })
+
+test('measurePage: window.__UX_UI_KIT_TARGETS__ replaces the control selector', () => {
+  let asked = null
+  install({ controls: [control('a', rect(16, 0, 48, 48))] })
+  const qsa = globalThis.document.querySelectorAll
+  globalThis.document.querySelectorAll = (sel) => ((asked = sel), qsa(sel))
+  measurePage()
+  assert.match(asked, /textarea/)
+  globalThis.window.__UX_UI_KIT_TARGETS__ = 'button, a'
+  measurePage()
+  assert.equal(asked, 'button, a')
+})
+
+test('measurePage: window.__UX_UI_KIT_LABELS__ = false leaves a hidden form control unmeasured', () => {
+  const label = control('Send reminders', rect(16, 10, 140, 21), { tagName: 'LABEL' })
+  const sw = control('', rect(300, 10, 1, 1), { tagName: 'INPUT', innerText: '', getAttribute: () => null, matches: () => true, labels: [label] })
+  install({ controls: [sw] })
+  globalThis.window.__UX_UI_KIT_LABELS__ = false
+  assert.deepEqual(measurePage().targets, [])
+})

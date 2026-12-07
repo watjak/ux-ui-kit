@@ -20,7 +20,7 @@ Every adapter wires the same six pieces. Each is one small file in the project.
 | Piece | Core call | What the glue does |
 |---|---|---|
 | **walk** | `countActions(page)`, `walk(id, budget, fn)`, `walkOver(id, budget, fn)` from `ux-ui-kit/walk` | Counts the user's actions inside `fn` and fails when they exceed `budget`. The project re-exports them from a `budget` helper so walks import one local file. `UX_UI_KIT_RUNS=<file>` appends one line per walk: `<id>\t<used>\t<budget>[\tover]`. |
-| **budget sync** | `parseTasks`, `findWalks`, `checkSync` from `ux-ui-kit/tasks` and `ux-ui-kit/sync` | A plain unit test (no browser) reads `tasks.md` and the walk files, and fails when a budget differs, a task has no walk, or a task sits in two places. |
+| **budget sync** | `parseTasks`, `findWalks`, `checkSync`, `unreadWalks` from `ux-ui-kit/tasks` and `ux-ui-kit/sync` | A plain unit test (no browser) reads `tasks.md` and the walk files, and fails when a budget differs, a task has no walk, a task sits in two places, an Over budget line has no `walkOver`, or a walk's id or budget is not a literal (`unreadWalks`). |
 | **budgets** | `npx --no-install ux-budgets <runs-file>` (`core/bin/ux-budgets.mjs`) | Reads the run log and prints the table. A `make budgets` target sets `UX_UI_KIT_RUNS=<file>`, runs the walks, then runs this on the file. |
 | **measure** (verified on the first Electron project) | `measurePage` and `summarize` from `ux-ui-kit/measure` | A spec visits each route at each viewport, text scale and theme, runs `measurePage` in the page, and prints `summarize`. A report, not a gate. |
 | **ratchet** | `scan`, `compareBaseline`, `updateBaseline` from `ux-ui-kit/ratchet`, packs from `ux-ui-kit/ratchet` (`tailwindHandValues`, `rawColours`) | A unit test scans the source files and compares counts with a committed baseline file; counts may only go down. |
@@ -55,6 +55,10 @@ switch) is measured by its largest visible `<label>`, and its target carries `vi
 - `overflow`: the page scrolls sideways.
 - `edges`: distance from the viewport edge to the content, left and right (`null` when nothing is measured);
   `summarize` counts a run whose edge is not `opts.edge` (default 16).
+
+To compare with a probe a project used before, it may narrow what counts as a control:
+`window.__UX_UI_KIT_TARGETS__` replaces the control selector, and `window.__UX_UI_KIT_LABELS__ = false` turns off
+measuring a hidden form control by its label. Leave both unset for an audit.
 
 `summarize(results, { touchFloor })` takes `{ route, viewport, scale, theme, data, status? }[]` and returns
 `{ totals, lines }`. A run with a `status` other than 200, `loadError: true`, or no controls at all is marked

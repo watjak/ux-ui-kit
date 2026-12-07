@@ -4,7 +4,9 @@
 /**
  * Measures the visible controls of the current page.
  * Reads `window.__UX_UI_KIT_FLOOR__` (touch-target floor in px, default 44) and `window.__UX_UI_KIT_NAV__`
- * (selector of a nav bar whose tab pairs are flagged, default `[data-ux-nav]`).
+ * (selector of a nav bar whose tab pairs are flagged, default `[data-ux-nav]`). A project may narrow what counts as a
+ * control, for example to compare with the probe it used before: `window.__UX_UI_KIT_TARGETS__` replaces the control
+ * selector, and `window.__UX_UI_KIT_LABELS__ = false` turns off measuring a hidden form control by its label.
  * A form control that is visually hidden (a box of 1 px or less, as in a styled switch or checkbox) is measured
  * by its largest visible `<label>`, the part a user clicks; the target then carries `via: 'label'`.
  */
@@ -13,7 +15,9 @@ export function measurePage() {
   const floor = typeof win.__UX_UI_KIT_FLOOR__ === 'number' ? win.__UX_UI_KIT_FLOOR__ : 44
   const navSel = win.__UX_UI_KIT_NAV__ || '[data-ux-nav]'
   const TARGETS =
+    win.__UX_UI_KIT_TARGETS__ ||
     'button, a, [role=button], input, select, textarea, [role=switch], [role=tab], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=option], [role=checkbox], [role=radio]'
+  const labels = win.__UX_UI_KIT_LABELS__ !== false
   // Form controls that a styled stand-in may replace on screen (the control itself is visually hidden).
   const FORM = 'input, select, textarea, [role=switch], [role=checkbox], [role=radio]'
   const W = document.documentElement.clientWidth
@@ -43,6 +47,7 @@ export function measurePage() {
   // A rendered form control squeezed to 1 px or less (sr-only) is clicked through its label: measure the largest
   // visible one. With no visible label it stays unmeasured, like any hidden element.
   const standIn = (el) => {
+    if (!labels) return null
     if (typeof el.matches !== 'function' || !el.matches(FORM)) return null
     const r = el.getBoundingClientRect()
     if (r.width > 1 && r.height > 1) return null

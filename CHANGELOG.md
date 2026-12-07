@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.3
+
+- Core: `checkSync` names a task listed under Over budget today that has no `walkOver`. Before, such a line passed
+  as the task's one place, so nothing failed once the task came within budget.
+- Core: `unreadWalks(files, { idPattern })` names each `walk(` / `walkOver(` call whose id or budget is not a
+  literal, which `findWalks` cannot read and so used to skip without a word. A literal id outside `idPattern`
+  (a counter self-test such as `walk('self', 99, …)`) is not a task and is left alone.
+- Core: `measurePage` reads two optional knobs for comparing with a project's earlier probe:
+  `window.__UX_UI_KIT_TARGETS__` replaces the control selector and `window.__UX_UI_KIT_LABELS__ = false` turns
+  off measuring a hidden form control by its label. Unset, nothing changes.
+
 ## 0.1.2
 
 - Core: `measurePage` now measures menu items and other ARIA controls (`[role=menuitem]`, `menuitemcheckbox`,
