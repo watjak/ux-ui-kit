@@ -1,6 +1,6 @@
 # ux-ui-kit
 
-A private Claude Code plugin for UX and UI audits and design, plus a dependency-free ESM core package (`ux-ui-kit`) that skills and project tests share. Project folder: `.ux-ui-kit/`.
+A Claude Code plugin for UX and UI audits and design, plus a dependency-free ESM core package (`ux-ui-kit`) that skills and project tests share. Project folder: `.ux-ui-kit/`.
 
 ## Install
 
@@ -26,9 +26,8 @@ Project tests use the core as a dev dependency in `package.json`:
 }
 ```
 
-The repo is private, so both install routes (the plugin marketplace and the npm dependency) need GitHub
-access to `watjak/ux-ui-kit`. Locally that is your `gh` or SSH login; CI needs a deploy key or a token that
-can read the repo.
+The repo is public, so both install routes (the plugin marketplace and the npm dependency) work without
+GitHub credentials: `npm ci` fetches the tag over HTTPS with no SSH key or token, locally and in CI.
 
 The core needs Node 22 or newer. `playwright-core` is an optional peer dependency; `walk` needs only a
 Playwright page, and its types no longer import the package.
