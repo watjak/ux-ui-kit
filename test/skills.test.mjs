@@ -181,3 +181,14 @@ for (const name of ['design-language', 'ux-init']) {
     assert.ok(skill(name).split('\n').length <= 150, `${name} is over 150 lines`)
   })
 }
+
+test('adapter READMEs name no private project', () => {
+  const adapters = join(root, 'adapters')
+  for (const name of readdirSync(adapters)) {
+    const readme = join(adapters, name, 'README.md')
+    if (!existsSync(readme)) continue
+    const text = readFileSync(readme, 'utf8')
+    for (const word of BANNED) assert.ok(!word.test(text), `${name}/README.md names ${word}`)
+    assert.ok(!/NOINA|TIMEDESK/.test(text), `${name}/README.md names a private project`)
+  }
+})

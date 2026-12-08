@@ -111,7 +111,7 @@ pairs are counted apart (done in the init script above). The session cookie pick
 
 ## Fixture-data contract (example)
 
-- **Seeded fictional state:** the Playwright `webServer` starts `node e2e/mock-api.mjs` (port `NOINA_E2E_API_PORT`,
+- **Seeded fictional state:** the Playwright `webServer` starts `node e2e/mock-api.mjs` (port `E2E_API_PORT`,
   default 4010) and the built web app against it (ports 3100 and 4010). The mock holds only fictional homes
   and pets; it is the only API the e2e suite talks to.
 - **Choosing a state:** the mock keeps state per session token. A spec signs in by setting the cookie
@@ -124,4 +124,4 @@ pairs are counted apart (done in the init script above). The session cookie pick
   a token before the first page.
 - **Gallery route:** `/dev/gallery` renders every shared part (production answers 404). Measure it first;
   it needs no seeded state.
-- **LIFF:** specs install a fake `window.__NOINA_LIFF__` with `page.addInitScript`; no real LINE login is used.
+- **Host SDK:** when the app runs inside a host app's web view, specs install a fake of the host SDK (for example `window.__APP_HOST_SDK__`) with `page.addInitScript`; no real host login is used.
