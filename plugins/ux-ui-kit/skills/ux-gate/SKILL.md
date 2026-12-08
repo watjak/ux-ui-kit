@@ -68,4 +68,7 @@ Then check by hand what the script cannot:
 
 - every persona id and task id exists in the personas and tasks files;
 - every HIG id exists in `paths.hig`;
-- the budget lines match a fresh budgets run, and the measure totals come from runs on fictional data.
+- the budget lines match a fresh budgets run, and the measure totals come from runs on fictional data;
+- when the change comes from a `ux-ui-kit:design` doc, that doc has a `## Decisions` table whose sources are
+  `owner`, `rule:<id>`, `reference:<id>` or `agent`, and each hard-to-undo `agent` row is named in the PR
+  body so the reviewer sees it.

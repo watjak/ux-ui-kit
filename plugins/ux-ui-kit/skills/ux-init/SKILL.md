@@ -35,16 +35,22 @@ other steps (`ux-ui-kit:design-language` for the last).
 3. **Write `.ux-ui-kit/config.json`** with `name`, `language`, `surfaces` (or `platform`, `adapter`,
    `touchFloor`, `viewports`), `textScales`, `themes`, `commands` and `paths`. Every path points at a file or
    folder that exists; a path that does not exist yet is left out, so the skill that needs it names what is
-   missing. `canvas` and `gallery` are `null` unless found. Add `idPrefixes` when the docs already use ids.
+   missing. `canvas` and `gallery` are `null` unless found (`ux-ui-kit:components` builds the gallery and
+   sets it). Add `uiLibrary` (name and major version, e.g. `"@nuxt/ui@4"` or `"shadcn/ui"`), `paths.components` and
+   `componentPrefix` when the project already has them. Add `idPrefixes` when the docs already use ids.
 4. **Write the three rule files** `.ux-ui-kit/rules/ux-audit.md`, `ui-audit.md` and `design.md`, each
    copied from the plugin's `templates/rules/` (this skill's folder `../../templates/rules/`). Keep all six
    headings in order: `## Who walks`, `## How to run`, `## Judgement rules`, `## Severity`,
    `## Output contract`, `## Checklist`. Replace each comment with lines drawn from step 1. A line with no
    source in the project ends with `(assumed)`, so the owner sees what to check. A kit P1 is never graded
    lower in `## Severity`.
-5. **Update `.gitignore`**: add `.ux-ui-kit/runs/`, `.ux-ui-kit/reference/*/raw/` and
+5. **Infrastructure screens.** When `paths.tasks` exists and has no `## Infrastructure screens` section,
+   propose one in the report: sign-in, the shell, not found, no permission, session expired, each line
+   ending `(assumed)`. These screens need no task of their own and count against the budget of every task
+   that passes through them. Add the section only after the owner agrees; never rewrite the rest of the file.
+6. **Update `.gitignore`**: add `.ux-ui-kit/runs/`, `.ux-ui-kit/reference/*/raw/` and
    `.ux-ui-kit/reference/*/shots/` when absent.
-6. **Offer the dev dependency**, after asking: `"ux-ui-kit": "github:watjak/ux-ui-kit#v0.2.1"` in
+7. **Offer the dev dependency**, after asking: `"ux-ui-kit": "github:watjak/ux-ui-kit#v0.3.0"` in
    `devDependencies`, needed by project tests that import the core. Never add a runtime dependency.
 
 ## Report
@@ -59,4 +65,5 @@ Then: the files written; each `(assumed)` line to check; paths left out because 
 - [ ] Project read before any question; at most three questions, each with a proposal
 - [ ] Config paths all exist; missing ones left out and listed
 - [ ] Three rule files with the six headings in order; guesses marked `(assumed)`
+- [ ] `## Infrastructure screens` proposed when the tasks file lacks it; added only after the owner agrees
 - [ ] `.gitignore` updated; dev dependency only after asking

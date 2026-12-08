@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.3.0
+
+From a first real project (an admin shell on a UI library), where the owner had to order shared parts by hand
+and the agent chose mobile scope and extra screens on its own.
+
+- Skills: new `components`. Runs after `design-language` and before the first screen: lists every part used in
+  two or more places, maps each to the UI library (use as is / wrap / build, one-line reason), writes a
+  `Components` table in the design language, draws every state on the canvas, builds the gallery route and sets
+  `gallery`, writes the code. Uncoded parts stay listed as `not built`.
+- Skills: `design` gains a surfaces step (which tasks each surface offers and the navigation pattern; the owner
+  decides, never the agent), allows screens listed under the tasks file's `## Infrastructure screens` (sign-in,
+  shell, not found, no permission, session expired) without a task of their own, and writes a `## Decisions`
+  table whose source is `owner`, `rule:<id>`, `reference:<id>` or `agent`. Hard-to-undo `agent` rows open the
+  report. A reference pattern is cited as `reference:<id>`, never as a kit rule.
+- Skills: `ux-gate` checks the Decisions table by hand; `ux-init` proposes the Infrastructure screens section
+  (lines marked `(assumed)`, added only with the owner's OK) and records `uiLibrary` and `paths.components`;
+  `design-language` points at `components` as the next step.
+- Config: `uiLibrary`, `paths.components` and `componentPrefix`.
+- Skills: `components/references/ui-libraries.md` answers five questions (detect, theme, sizes and defaults,
+  parts, gallery) for Nuxt UI 4, shadcn/ui, MUI 9 and Vuetify 4, checked against each library's current docs,
+  plus `none`. A library not listed is read from its own docs first.
+- Skills, after pressure runs on a fixture project: `components` asks its three config keys in one message
+  up front, lists shell parts always, keeps unconfirmed reference patterns as `Candidates`, counts a
+  composite as build, adds a theme step (missing themes are never invented), a `code` column, and gallery
+  states shown through props. `design` batches every owner question into one message, writes the surface
+  answer to the tasks file's `## Surfaces` so it is asked once, proposes `## Infrastructure screens` itself,
+  counts sign-in once per session, gives the journey columns when no template exists, and widens `rule:` to
+  design-language sections and kit steps. Both name rule-file sections that still hold only template text.
+  Precedence puts the project's HIG above the skill. `ux-audit` counts sign-in once per session.
+- Core: `parseTasks` skips task-id tables under `## Surfaces` and `## Infrastructure screens`; before, their
+  rows were read as budget rows.
+- Rule template `design.md`: shared parts come from the Components table; one line on where a screen's code lives.
+
 ## 0.2.1
 
 - Core: `tokenDiff` resolves `var(--x)` and `var(--x, fallback)` chains across every token read before it

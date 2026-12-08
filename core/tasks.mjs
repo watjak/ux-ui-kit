@@ -1,4 +1,5 @@
 // Parser for a project's tasks.md: budgets table, "Over budget today", "Not walked yet".
+// Tables under "Surfaces" and "Infrastructure screens" start with task ids too and are not budgets.
 
 const COUNT = /(?:≤\s*)?(\d+)\s+actions?\b/
 
@@ -32,15 +33,17 @@ export function parseTasks(md, { idPattern }) {
   const notWalked = new Map()
   const duplicates = []
   let section = null
+  let skipTables = false
   for (const line of md.split(/\r?\n/)) {
     const h = /^##\s+(.*)$/.exec(line)
     if (h) {
       const title = h[1].trim().toLowerCase()
       section = title.startsWith('over budget') ? over : title.startsWith('not walked') ? notWalked : null
+      skipTables = title.startsWith('surfaces') || title.startsWith('infrastructure')
       continue
     }
     const cells = splitRow(line)
-    if (cells && cells.length >= 2 && id.test(cells[0])) {
+    if (cells && !skipTables && cells.length >= 2 && id.test(cells[0])) {
       if (budgets.has(cells[0])) duplicates.push(cells[0])
       budgets.set(cells[0], firstActions(cells[cells.length - 1]))
       continue

@@ -20,6 +20,8 @@ export type Paths = {
   designLanguage?: string
   tokens?: string
   spec?: string
+  /** Folder the shared parts live in (written by the components skill). */
+  components?: string
   [key: string]: string | undefined
 }
 export type Config = {
@@ -38,6 +40,10 @@ export type Config = {
   canvas?: string | null
   /** Route of the gallery page that renders every shared part, or null. */
   gallery?: string | null
+  /** UI library and major version the shared parts map to, e.g. `"@nuxt/ui@4"`, `"shadcn/ui"`, `"@mui/material@6"`, or `"none"`. */
+  uiLibrary?: string
+  /** Prefix that wrap and build shared parts carry, e.g. `App`. */
+  componentPrefix?: string
   /** A reference product to compare with. */
   reference?: {
     name?: string

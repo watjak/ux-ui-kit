@@ -53,7 +53,7 @@ Collect all of them before writing a finding. Score each area with [`references/
    (hover, selected, disabled, text on a tint): text 4.5:1, marks 3:1, in every theme.
 4. **Reference diff.** When the config's `reference.dir` holds `reference.json` and `map.json`, run
    `ux-reference diff --tokens <paths.tokens> --reference <dir>/reference.json --map <dir>/map.json`
-   (`npx --no-install ux-reference`, or `npx -y -p github:watjak/ux-ui-kit#v0.2.1 ux-reference`). Each
+   (`npx --no-install ux-reference`, or `npx -y -p github:watjak/ux-ui-kit#v0.3.0 ux-reference`). Each
    `different` or `missing` row is an R-REF finding (R-MOT for motion), P3, or P2 when the missing token
    leaves a state unstyled. `near` is not a finding. An `unresolved` row is a broken `var()` chain or a tokens file
    not passed: fix the run, never report it as R-REF. Unmapped tokens are the project's own: never diff them.

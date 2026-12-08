@@ -6,7 +6,7 @@ import { SKELETON } from '../core/config.mjs'
 
 const root = new URL('../plugins/ux-ui-kit/', import.meta.url).pathname
 const skillsDir = join(root, 'skills')
-const SKILLS = ['ux-audit', 'ui-audit', 'design', 'ux-gate', 'design-language', 'ux-init']
+const SKILLS = ['ux-audit', 'ui-audit', 'design', 'ux-gate', 'design-language', 'ux-init', 'components']
 const RULED = ['ux-audit', 'ui-audit', 'design']
 const THAI = /[฀-๿]/
 // Project words a generic skill must not carry. Latin words match whole words, case as written.
@@ -176,7 +176,7 @@ test('ui-audit reads a reference diff when the project has one', () => {
   assert.match(text, /R-REF/)
 })
 
-for (const name of ['design-language', 'ux-init']) {
+for (const name of ['design-language', 'ux-init', 'components']) {
   test(`${name}: stays short`, () => {
     assert.ok(skill(name).split('\n').length <= 150, `${name} is over 150 lines`)
   })
@@ -191,4 +191,50 @@ test('adapter READMEs name no private project', () => {
     for (const word of BANNED) assert.ok(!word.test(text), `${name}/README.md names ${word}`)
     assert.ok(!/NOINA|TIMEDESK/.test(text), `${name}/README.md names a private project`)
   }
+})
+
+test('components reads config, rule file and design language, and stops without them', () => {
+  const text = skill('components')
+  for (const s of ['.ux-ui-kit/config.json', '.ux-ui-kit/rules/design.md', "requireRules('.', 'design')", 'paths.designLanguage']) assert.ok(text.includes(s), s)
+  assert.match(text, /run ux-init/)
+  assert.match(text, /\bstop\b/i)
+  assert.match(text, /Urgency never waives/)
+})
+
+test('components inventories shared parts, maps them to the library, and builds the gallery', () => {
+  const text = skill('components')
+  assert.match(text, /two or more/)
+  for (const s of ['use as is', 'wrap', 'build', 'uiLibrary', 'paths.components', 'componentPrefix', 'gallery', 'not built', 'Candidates']) assert.ok(text.includes(s), s)
+  assert.match(text, /shell or layout/)
+  assert.doesNotMatch(frontmatter(text).description, /: plans|maps each|builds the gallery/, 'description names triggers, not the workflow')
+  for (const state of ['hover', 'focus', 'active', 'disabled', 'loading', 'error', 'empty', 'long text', 'narrow']) assert.ok(text.includes(state), state)
+})
+
+test('design asks the owner per surface, allows infrastructure screens, and writes a Decisions table', () => {
+  const text = skill('design')
+  assert.ok(text.includes('## Infrastructure screens'))
+  assert.match(text, /Ask the\s+owner; never choose for them/)
+  assert.ok(text.includes('## Decisions'))
+  for (const s of ['`owner`', '`rule:<id>`', '`reference:<id>`', '`agent`']) assert.ok(text.includes(s), s)
+  assert.ok(text.includes('ux-ui-kit:components'))
+  assert.ok(text.includes('## Surfaces'), 'surface answer is written once to the tasks file')
+  assert.match(text, /one message/)
+  assert.match(text, /counts once, against the first task of a session/)
+})
+
+test('ux-gate checks the Decisions table, ux-init proposes infrastructure screens', () => {
+  assert.ok(skill('ux-gate').includes('## Decisions'))
+  const init = skill('ux-init')
+  assert.ok(init.includes('## Infrastructure screens'))
+  assert.ok(init.includes('uiLibrary'))
+})
+
+test('components links a per-library reference that covers the five questions', () => {
+  assert.ok(skill('components').includes('references/ui-libraries.md'))
+  const ref = readFileSync(join(skillsDir, 'components', 'references', 'ui-libraries.md'), 'utf8')
+  for (const lib of ['## Nuxt UI', '## shadcn/ui', '## MUI', '## Vuetify', '## `none`']) assert.ok(ref.includes(lib), lib)
+  for (const q of ['- **Detect**', '- **Theme**', '- **Sizes and defaults**', '- **Parts**', '- **Gallery**']) {
+    assert.equal(ref.split(q).length - 1, 4, `${q} in each of the four libraries`)
+  }
+  assert.match(ref, /Checked against/)
 })

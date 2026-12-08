@@ -54,3 +54,16 @@ test('parseTasks reads CRLF line endings', () => {
   assert.equal(t.budgets.get('T3'), 5)
   assert.deepEqual([...t.over.keys()], ['T3b', 'T4a'])
 })
+
+test('parseTasks ignores task-id tables under Surfaces and Infrastructure screens', () => {
+  const md2 = [
+    '| ID | Task | Budget |', '|---|---|---|', '| T1 | Find | ≤ 3 actions |',
+    '## Surfaces', '| T1 | mobile | done here |', '| T2 | mobile | go to desktop |',
+    '## Infrastructure screens', '| T9 | sign-in | 2 actions |',
+    '## Not walked yet', '- T1: no screens yet',
+  ].join('\n')
+  const t = parseTasks(md2, { idPattern: /T\d+/ })
+  assert.deepEqual([...t.budgets], [['T1', 3]])
+  assert.deepEqual(t.duplicates, [])
+  assert.equal(t.notWalked.get('T1'), 'no screens yet')
+})

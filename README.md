@@ -22,7 +22,7 @@ Project tests use the core as a dev dependency in `package.json`:
 
 ```json
 "devDependencies": {
-  "ux-ui-kit": "github:watjak/ux-ui-kit#v0.2.1"
+  "ux-ui-kit": "github:watjak/ux-ui-kit#v0.3.0"
 }
 ```
 
@@ -36,7 +36,8 @@ Playwright page, and its types no longer import the package.
 
 - **Skills** (`plugins/ux-ui-kit/skills/`): `ux-audit` (walk tasks as personas), `ui-audit` (measured look
   review), `design` (make a screen from the task), `ux-gate` (check a PR body for UX evidence), `design-language` (take a
-  reference product apart into the project's design language), `ux-init` (lite: config and rule files).
+  reference product apart into the project's design language), `ux-init` (lite: config and rule files), `components` (plan shared parts, map them to the UI library,
+  draw every state, build the gallery).
 - **Core** (subpath exports, each also on the root export except `walk`): `ux-ui-kit/tasks`, `/sync`,
   `/walk`, `/ratchet`, `/contrast`, `/config`, `/measure`, `/reference`, and `/package.json`.
 - **Bins:** `ux-budgets <runs-file>` prints the run log written when `UX_UI_KIT_RUNS` is set. `ux-reference`

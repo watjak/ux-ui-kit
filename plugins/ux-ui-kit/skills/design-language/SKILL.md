@@ -39,7 +39,7 @@ the loser stays in `conflicts`; never drop it silently.
   `npx -y designlang@13.4.1 <url> --interactions --motion-runtime --responsive --responsive-shots --system-chrome --pages <n> -o <dir>/raw`
   (add `--dark` when the reference has a dark mode).
 - **ux-reference**: `npx --no-install ux-reference …` when the project has the kit as a dev dependency,
-  otherwise `npx -y -p github:watjak/ux-ui-kit#v0.2.1 ux-reference …`.
+  otherwise `npx -y -p github:watjak/ux-ui-kit#v0.3.0 ux-reference …`.
 
 `<dir>` is `reference.dir` from the config, default `.ux-ui-kit/reference/<slug>/`.
 
@@ -71,8 +71,8 @@ the loser stays in `conflicts`; never drop it silently.
      changes before writing anything.
 4. **Write the project's files.** Update section by section; never overwrite a file without asking.
    - **Design language** (`paths.designLanguage`): colour roles with their tag; type scale; spacing; radius;
-     shadow; motion (durations, easings, what moves and why); components with every state (hover, focus,
-     active, disabled, loading, error, empty); page patterns; banned words and looks; substitutes; and a
+     shadow; motion (durations, easings, what moves and why); how components look in every state (hover,
+     focus, active, disabled, loading, error, empty; which parts exist is `ux-ui-kit:components`); page patterns; banned words and looks; substitutes; and a
      **Principles** section where each principle cites its evidence and says why it works.
    - **Tokens** (`paths.tokens`) in the project's stack (`:root` custom properties, or a Tailwind v4
      `@theme` block when the project uses one): adopted groups only, project-owned names that never carry
@@ -91,7 +91,8 @@ the loser stays in `conflicts`; never drop it silently.
 6. **Report** (in the config's `language`): first line, what the project now has and the one next action.
    Then what was adopted and what stayed the project's own; each conflict and how it was settled; what is
    only `inferred`; which product states are still uncovered; candidate HIG rules as "Rules to add"
-   (next free id, page, one line). The HIG itself is not edited here.
+   (next free id, page, one line). The HIG itself is not edited here. The next action is usually
+   `ux-ui-kit:components`.
 
 ## What never enters the project
 

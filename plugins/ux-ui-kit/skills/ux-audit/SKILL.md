@@ -76,6 +76,8 @@ how to count actions, the mistake to try and how to walk a journey.
    and known gaps; update the journey rows when the code changed.
 5. **Ask the five questions** at every step, as the persona walking it.
 6. **Count against the budget, then try one mistake per task** and count the actions to recover.
+   Count from a signed-in shell; sign-in and the other screens under the tasks file's
+   `## Infrastructure screens` count once, against the first task of a session.
 7. **Check each pattern** in `paths.patterns` and each HIG page where it applies; check every user-facing
    word against `paths.glossary` when the project has one.
 8. **Save the report** in `paths.audits` as `YYYY-MM-DD-ux-<topic>.md`, screenshots beside it, fictional
