@@ -44,7 +44,7 @@ other steps (`ux-ui-kit:design-language` for the last).
    lower in `## Severity`.
 5. **Update `.gitignore`**: add `.ux-ui-kit/runs/`, `.ux-ui-kit/reference/*/raw/` and
    `.ux-ui-kit/reference/*/shots/` when absent.
-6. **Offer the dev dependency**, after asking: `"ux-ui-kit": "github:watjak/ux-ui-kit#v0.2.0"` in
+6. **Offer the dev dependency**, after asking: `"ux-ui-kit": "github:watjak/ux-ui-kit#v0.2.1"` in
    `devDependencies`, needed by project tests that import the core. Never add a runtime dependency.
 
 ## Report

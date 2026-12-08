@@ -1,6 +1,8 @@
 // A reference product's design values, normalised from designlang output plus the site's own CSS custom
 // properties, community notes and official docs. Every value carries one evidence tag; precedence decides
 // which value an id keeps, and the losers stay in `conflicts`. Nothing here fixes a value: oddities become flags.
+import { readFileSync } from 'node:fs'
+import { dirname, resolve as resolvePath } from 'node:path'
 
 const MARKER = '/* Original Site Variables */'
 const RANK = { site: 0, measured: 1, 'official-doc': 2, community: 3, inferred: 4 }
@@ -292,15 +294,90 @@ function lookup(project, name) {
   return project[name] ?? project[name.replace(/^--/, '')] ?? project[`--${name}`]
 }
 
-/** Each mapped project token against its reference id. Unmapped project tokens are the project's own. */
+const IMPORT = /@import\s+(?:url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]*))\s*\)|"([^"]*)"|'([^']*)')/g
+
+/** Local relative `@import` targets of a stylesheet (`./x.css`, `../x.css`, quoted or in url()); remote URLs and
+ * package names (`@import "tailwindcss"`) are left out. Query and hash are dropped. */
+export function cssImports(css) {
+  const out = []
+  for (const m of String(css).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(IMPORT)) {
+    const spec = m.slice(1).find((x) => x !== undefined)
+    if (/^\.\.?\//.test(spec)) out.push(spec.replace(/[?#].*$/, ''))
+  }
+  return out
+}
+
+/** Stylesheets in cascade order: each file after the local files it imports, each file once (a cycle stops). */
+export function readCssTree(files, read = (f) => readFileSync(f, 'utf8')) {
+  const seen = new Set()
+  const out = []
+  const visit = (file) => {
+    const abs = resolvePath(file)
+    if (seen.has(abs)) return
+    seen.add(abs)
+    const css = read(abs)
+    for (const spec of cssImports(css)) visit(resolvePath(dirname(abs), spec))
+    out.push({ file: abs, css })
+  }
+  for (const f of files) visit(f)
+  return out
+}
+
+/** The first top-level `var(` in text, with its name, fallback (or undefined) and end index. */
+function firstVar(text, from = 0) {
+  const at = text.indexOf('var(', from)
+  if (at < 0) return null
+  let depth = 0
+  let comma = -1
+  for (let i = at + 3; i < text.length; i++) {
+    const c = text[i]
+    if (c === '(') depth++
+    else if (c === ')' && --depth === 0) {
+      const inner = text.slice(at + 4, i)
+      const name = (comma < 0 ? inner : inner.slice(0, comma - at - 4)).trim()
+      const fallback = comma < 0 ? undefined : text.slice(comma + 1, i).trim()
+      return { at, end: i + 1, name, fallback }
+    } else if (c === ',' && depth === 1 && comma < 0) comma = i
+  }
+  return null
+}
+
+/**
+ * A value with every `var(--x)` and `var(--x, fallback)` replaced from `vars` (keys with or without `--`).
+ * Returns `{ value }`, or `{ missing }` naming the first custom property that is not set (or, with
+ * `cycle: true`, the one whose chain loops back on itself).
+ */
+export function resolveValue(value, vars, seen = []) {
+  let text = String(value)
+  let from = 0
+  for (let v = firstVar(text, from); v; v = firstVar(text, from)) {
+    const name = v.name.startsWith('--') ? v.name : `--${v.name}`
+    let r
+    if (seen.includes(name)) return { missing: name, cycle: true }
+    const own = lookup(vars, name)
+    if (own !== undefined) r = resolveValue(own, vars, [...seen, name])
+    else if (v.fallback !== undefined) r = resolveValue(v.fallback, vars, seen)
+    else r = { missing: name }
+    if (r.missing) return r
+    text = text.slice(0, v.at) + r.value + text.slice(v.end)
+    from = v.at + r.value.length
+  }
+  return { value: text }
+}
+
+/** Each mapped project token against its reference id. Unmapped project tokens are the project's own.
+ * `var()` chains resolve across `project` first; a chain that does not resolve is `unresolved`, never `different`. */
 export function tokenDiff(project, ref, map, opts) {
   const ids = new Map(ref.tokens.map((t) => [t.id, t]))
   return Object.entries(map).map(([token, refId]) => {
-    const mine = lookup(project, token)
+    const declared = lookup(project, token)
     const theirs = ids.get(refId)
-    if (mine === undefined || !theirs) return { token, refId, status: 'missing', project: mine, reference: theirs?.value }
-    const { status, delta } = compareValues(theirs.group, theirs.value, mine, opts)
-    return { token, refId, status, project: mine, reference: theirs.value, ...(delta ? { delta } : {}) }
+    if (declared === undefined || !theirs) return { token, refId, status: 'missing', project: declared, reference: theirs?.value }
+    const r = resolveValue(declared, project, [token.startsWith('--') ? token : `--${token}`])
+    const was = r.value !== undefined && r.value !== declared ? { declared } : {}
+    if (r.missing) return { token, refId, status: 'unresolved', project: declared, reference: theirs.value, missing: r.missing, ...(r.cycle ? { cycle: true } : {}) }
+    const { status, delta } = compareValues(theirs.group, theirs.value, r.value, opts)
+    return { token, refId, status, project: r.value, ...was, reference: theirs.value, ...(delta ? { delta } : {}) }
   })
 }
 

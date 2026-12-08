@@ -47,12 +47,36 @@ export function normalize(
   },
   source: Reference['source'],
 ): Reference
+/** Local relative `@import` targets (`./x.css`, `../x.css`, quoted or url()); remote and package imports skipped. */
+export function cssImports(css: string): string[]
+/** Stylesheets in cascade order, each after the local files it imports, each file once (cycles stop). */
+export function readCssTree(files: string[], read?: (file: string) => string): { file: string; css: string }[]
+/** `var(--x)` / `var(--x, fallback)` chains resolved from `vars` (keys with or without `--`). */
+export function resolveValue(
+  value: string,
+  vars: Record<string, string>,
+): { value: string; missing?: undefined } | { value?: undefined; missing: string; cycle?: true }
+/**
+ * Mapped project tokens against their reference ids. `var()` chains resolve across `project` first:
+ * `project` is the resolved value and `declared` the text as written when they differ. A chain that does not
+ * resolve is `unresolved` with the `missing` name (and `cycle` when it loops), never `different`.
+ */
 export function tokenDiff(
   project: Record<string, string>,
   ref: Reference,
   map: Record<string, string>,
   opts?: { deltaE?: number; px?: number; ms?: number },
-): { token: string; refId: string; status: 'equal' | 'near' | 'different' | 'missing'; project?: string; reference?: string; delta?: string }[]
+): {
+  token: string
+  refId: string
+  status: 'equal' | 'near' | 'different' | 'missing' | 'unresolved'
+  project?: string
+  declared?: string
+  reference?: string
+  delta?: string
+  missing?: string
+  cycle?: true
+}[]
 export function driftDiff(
   before: Reference,
   after: Reference,

@@ -3,13 +3,18 @@
 // Prints a short summary; full detail goes to --out. Exit 0 on success, 2 on usage or an unreadable file.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { normalize, summarizeReference, tokenDiff, driftDiff } from '../reference.mjs'
+import { normalize, summarizeReference, tokenDiff, driftDiff, readCssTree } from '../reference.mjs'
 import { cssTokens } from '../contrast.mjs'
 
 const USAGE = `usage:
   ux-reference normalize <designlang-dir> --url <url> --out <reference.json> [--roles f] [--community f] [--docs f]
-  ux-reference diff --tokens <css> --reference <reference.json> --map <map.json> [--block <regex>] [--out f]
-  ux-reference drift <before.json> <after.json> [--out f]`
+  ux-reference diff --tokens <css> [--tokens <css> …] --reference <reference.json> --map <map.json> [--block <regex>] [--out f]
+  ux-reference drift <before.json> <after.json> [--out f]
+
+diff reads :root and @theme blocks (or --block) of each --tokens file and of the local files it pulls in
+with @import "./x.css" or url(./x.css); remote and package imports are skipped. var(--x) and
+var(--x, fallback) chains resolve across all of them before comparing; a chain that does not resolve is
+"unresolved" (with the name it needs), never "different".`
 const SHOW = 20
 
 function fail(message) {
@@ -24,7 +29,9 @@ function parseArgs(argv) {
     if (argv[i].startsWith('--')) {
       const v = argv[i + 1]
       if (v === undefined || v.startsWith('--')) fail(`${argv[i]} needs a value`)
-      opt[argv[i].slice(2)] = v
+      const k = argv[i].slice(2)
+      if (k === 'tokens') opt.tokens = [...(opt.tokens ?? []), v]
+      else opt[k] = v
       i++
     } else pos.push(argv[i])
   }
@@ -88,14 +95,21 @@ if (cmd === 'normalize') {
   console.log([...summarizeReference(ref), `wrote ${opt.out}`].join('\n'))
 } else if (cmd === 'diff') {
   if (!opt.tokens || !opt.reference || !opt.map) fail('diff needs --tokens, --reference and --map')
-  const css = read(opt.tokens)
-  let project
+  let tree
   try {
-    project = opt.block
-      ? cssTokens(css, new RegExp(opt.block))
-      : { ...cssTokens(css, /:root\s*\{([^}]*)\}/), ...cssTokens(css, /@theme[^{]*\{([^}]*)\}/) }
+    tree = readCssTree(opt.tokens)
+  } catch (e) {
+    fail(`cannot read ${e.path ?? opt.tokens.join(', ')} (${e.code ?? e.message})`)
+  }
+  let block
+  try {
+    block = opt.block ? new RegExp(opt.block) : null
   } catch (e) {
     fail(`--block is not a regular expression (${e.message})`)
+  }
+  const project = {}
+  for (const { css } of tree) {
+    Object.assign(project, block ? cssTokens(css, block) : { ...cssTokens(css, /:root\s*\{([^}]*)\}/), ...cssTokens(css, /@theme[^{]*\{([^}]*)\}/) })
   }
   const rows = tokenDiff(project, json(opt.reference), json(opt.map))
   write(opt.out, rows)
@@ -103,8 +117,15 @@ if (cmd === 'normalize') {
   const off = rows.filter((r) => r.status !== 'equal')
   console.log(
     [
-      `equal ${n('equal')} · near ${n('near')} · different ${n('different')} · missing ${n('missing')}`,
-      ...lines(off, (r) => `${r.status} ${r.token} → ${r.refId}: ${r.project ?? '(none)'} vs ${r.reference ?? '(none)'}${r.delta ? ` (${r.delta})` : ''}`, opt.out),
+      `equal ${n('equal')} · near ${n('near')} · different ${n('different')} · missing ${n('missing')} · unresolved ${n('unresolved')}`,
+      ...lines(
+        off,
+        (r) =>
+          r.status === 'unresolved'
+            ? `unresolved ${r.token} → ${r.refId}: ${r.project} needs ${r.missing}${r.cycle ? ' (cycle)' : ''}`
+            : `${r.status} ${r.token} → ${r.refId}: ${r.project ?? '(none)'} vs ${r.reference ?? '(none)'}${r.delta ? ` (${r.delta})` : ''}`,
+        opt.out,
+      ),
     ].join('\n'),
   )
 } else if (cmd === 'drift') {

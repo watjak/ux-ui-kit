@@ -37,6 +37,24 @@ test('diff reads :root and @theme tokens and lists what is off', () => {
   assert.match(r.stdout, /different brand → --hds-color-core-brand-600: #4f37f0 vs #533afd \(ΔE/)
 })
 
+test('diff follows local @import, accepts several --tokens files and resolves var() chains', () => {
+  const dir = tmp()
+  const out = join(dir, 'reference.json')
+  assert.equal(run('normalize', fixtures, '--url', 'https://example.test', '--out', out).status, 0)
+  const ink = '--hds-color-util-text-solid'
+  const brand = '--hds-color-core-brand-600'
+  const map = { 'color-brand': brand, ink, accent: brand, gap: '--hds-space-core-300', extra: ink, ghost: ink, 'loop-a': ink }
+  writeFileSync(join(dir, 'map.json'), JSON.stringify(map))
+  const p = join(fixtures, 'project')
+  const rows = join(dir, 'rows.json')
+  const r = run('diff', '--tokens', join(p, 'app.css'), '--tokens', join(p, 'extra.css'), '--reference', out, '--map', join(dir, 'map.json'), '--out', rows)
+  assert.equal(r.status, 0, r.stderr)
+  assert.match(r.stdout, /^equal 5 · near 0 · different 0 · missing 0 · unresolved 2/)
+  assert.match(r.stdout, /unresolved ghost → --hds-color-util-text-solid: var\(--missing-token\) needs --missing-token/)
+  assert.match(r.stdout, /unresolved loop-a → --hds-color-util-text-solid: var\(--loop-b\) needs --loop-a \(cycle\)/)
+  assert.equal(JSON.parse(readFileSync(rows, 'utf8')).length, 7)
+})
+
 test('drift compares two references', () => {
   const dir = tmp()
   const a = join(dir, 'a.json')

@@ -39,7 +39,7 @@ the loser stays in `conflicts`; never drop it silently.
   `npx -y designlang@13.4.1 <url> --interactions --motion-runtime --responsive --responsive-shots --system-chrome --pages <n> -o <dir>/raw`
   (add `--dark` when the reference has a dark mode).
 - **ux-reference**: `npx --no-install ux-reference …` when the project has the kit as a dev dependency,
-  otherwise `npx -y -p github:watjak/ux-ui-kit#v0.2.0 ux-reference …`.
+  otherwise `npx -y -p github:watjak/ux-ui-kit#v0.2.1 ux-reference …`.
 
 `<dir>` is `reference.dir` from the config, default `.ux-ui-kit/reference/<slug>/`.
 
@@ -83,7 +83,9 @@ the loser stays in `conflicts`; never drop it silently.
    - **`<dir>/map.json`**: project token name → reference id, adopted tokens only.
 5. **Check.**
    - `ux-reference diff --tokens <paths.tokens> --reference <dir>/reference.json --map <dir>/map.json`
-     prints only `equal` for adopted tokens.
+     prints only `equal` for adopted tokens. It follows local `@import "./x.css"` and resolves `var()` chains,
+     so pass the file that pulls the base tokens in (or several `--tokens` files). An `unresolved` row names a
+     custom property no file read sets: fix the chain or add the file, never count it as a difference.
    - Contrast on the written tokens: text 4.5:1, marks 3:1, every theme (`checkPairs` from `ux-ui-kit/contrast`).
    - Every value in the design language has a tag; no `inferred` value is written as `measured`.
 6. **Report** (in the config's `language`): first line, what the project now has and the one next action.

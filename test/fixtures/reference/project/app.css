@@ -1,0 +1,16 @@
+@import "tailwindcss";
+@import url("./tokens.css");
+@import url(https://fonts.example.test/face.css);
+@import "//cdn.example.test/reset.css";
+
+@theme inline {
+  --color-brand: var(--brand);
+}
+
+:root {
+  --ink: var(--text-strong);
+  --accent: var(--not-set, var(--leaf-600));
+  --gap: var(--not-set, 24px);
+  --ghost: var(--missing-token);
+  --loop-a: var(--loop-b);
+}

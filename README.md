@@ -22,7 +22,7 @@ Project tests use the core as a dev dependency in `package.json`:
 
 ```json
 "devDependencies": {
-  "ux-ui-kit": "github:watjak/ux-ui-kit#v0.2.0"
+  "ux-ui-kit": "github:watjak/ux-ui-kit#v0.2.1"
 }
 ```
 

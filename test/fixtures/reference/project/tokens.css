@@ -1,0 +1,10 @@
+@import './base.css';
+
+:root {
+  --brand: var(--leaf-600);
+  --text-strong: var(--ink-900);
+}
+
+.dark {
+  --brand: #000000;
+}

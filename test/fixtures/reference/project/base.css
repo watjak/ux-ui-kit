@@ -1,0 +1,8 @@
+@import url('./app.css');
+
+:root {
+  --leaf-600: #533afd;
+  --ink-900: var(--navy-950);
+  --navy-950: #061b31;
+  --loop-b: var(--loop-a);
+}

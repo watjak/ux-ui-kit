@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1
+
+- Core: `tokenDiff` resolves `var(--x)` and `var(--x, fallback)` chains across every token read before it
+  compares, with a cycle guard. A chain that does not resolve is `unresolved`, with the `missing` name (and
+  `cycle` when it loops), and is never counted as `different`. A resolved row keeps the written text in
+  `declared`. New exports: `resolveValue`, `cssImports`, `readCssTree`. Before, a semantic token such as
+  `var(--leaf-600)` was compared as a literal string, so most rows of a real project came out `different`.
+- Bin: `ux-reference diff` follows local `@import` of relative CSS files (quoted or url(), each file once;
+  remote and package imports are skipped) and accepts several `--tokens` files. The summary line adds
+  `unresolved N`. Scope is unchanged: `:root` and `@theme` blocks, or `--block`.
+
 ## 0.2.0
 
 - Core: `ux-ui-kit/reference` normalises a reference product's design values (designlang output, the site's own

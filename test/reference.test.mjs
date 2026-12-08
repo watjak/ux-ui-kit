@@ -10,7 +10,11 @@ import {
   compareValues,
   tokenDiff,
   driftDiff,
+  cssImports,
+  readCssTree,
+  resolveValue,
 } from '../core/reference.mjs'
+import { fileURLToPath } from 'node:url'
 
 const fx = (f) => new URL(`./fixtures/reference/${f}`, import.meta.url)
 const css = readFileSync(fx('x-variables.css'), 'utf8')
@@ -178,4 +182,55 @@ test('driftDiff reports added, removed and changed ids', () => {
   assert.equal(changes['--hds-color-core-brand-600'].to, '#635bff')
   assert.equal(changes['--hds-new'].change, 'added')
   assert.equal(Object.keys(changes).length, 3)
+})
+
+// --- var() chains and @import ---
+
+const proj = (f) => fileURLToPath(fx(`project/${f}`))
+
+test('cssImports keeps local relative imports, url() or quoted, and drops remote and package ones', () => {
+  assert.deepEqual(cssImports(readFileSync(proj('app.css'), 'utf8')), ['./tokens.css'])
+  assert.deepEqual(cssImports(`@import './a.css';\n@import url(../b.css?v=1) layer(x);\n@import "http://x.test/c.css";`), ['./a.css', '../b.css'])
+})
+
+test('readCssTree follows an import chain, imports first, and stops at a cycle', () => {
+  const tree = readCssTree([proj('app.css')])
+  assert.deepEqual(tree.map((t) => t.file.split('/').pop()), ['base.css', 'tokens.css', 'app.css'])
+  const two = readCssTree([proj('app.css'), proj('extra.css'), proj('tokens.css')])
+  assert.deepEqual(two.map((t) => t.file.split('/').pop()), ['base.css', 'tokens.css', 'app.css', 'extra.css'], 'each file once')
+})
+
+const vars = { ink: 'var(--text-strong)', 'text-strong': 'var(--ink-900)', 'ink-900': 'var(--navy-950)', 'navy-950': '#061b31', 'loop-a': 'var(--loop-b)', 'loop-b': 'var(--loop-a)' }
+
+test('resolveValue follows a var() chain three deep', () => {
+  assert.deepEqual(resolveValue('var(--ink)', vars), { value: '#061b31' })
+  assert.deepEqual(resolveValue('0 1px 2px var(--navy-950)', vars), { value: '0 1px 2px #061b31' })
+})
+
+test('resolveValue uses a fallback, itself resolved, only when the name is not set', () => {
+  assert.deepEqual(resolveValue('var(--nope, var(--navy-950))', vars), { value: '#061b31' })
+  assert.deepEqual(resolveValue('var(--nope, 24px)', vars), { value: '24px' })
+  assert.deepEqual(resolveValue('var(--navy-950, red)', vars), { value: '#061b31' })
+  assert.deepEqual(resolveValue('var(--nope, rgb(1, 2, 3))', vars), { value: 'rgb(1, 2, 3)' })
+})
+
+test('resolveValue reports a cycle and a missing name as unresolved', () => {
+  assert.deepEqual(resolveValue('var(--loop-a)', vars), { missing: '--loop-a', cycle: true })
+  assert.deepEqual(resolveValue('var(--ink-950)', vars), { missing: '--ink-950' })
+  assert.deepEqual(resolveValue('var(--nope, var(--also-nope))', vars), { missing: '--also-nope' })
+})
+
+test('tokenDiff resolves var() chains before comparing; unresolved is never different', () => {
+  const ref = full()
+  const project = { ...vars, brand: 'var(--leaf-600)', 'leaf-600': '#533afd', ghost: 'var(--missing-token)' }
+  const map = { ink: '--hds-color-util-text-solid', brand: '--hds-color-core-brand-600', ghost: '--hds-color-util-text-solid', 'loop-a': '--hds-color-util-text-solid' }
+  const rows = Object.fromEntries(tokenDiff(project, ref, map).map((r) => [r.token, r]))
+  assert.equal(rows.ink.status, 'equal')
+  assert.equal(rows.ink.project, '#061b31')
+  assert.equal(rows.ink.declared, 'var(--text-strong)')
+  assert.equal(rows.brand.status, 'equal')
+  assert.equal(rows.ghost.status, 'unresolved')
+  assert.equal(rows.ghost.missing, '--missing-token')
+  assert.equal(rows['loop-a'].status, 'unresolved')
+  assert.equal(rows['loop-a'].missing, '--loop-a')
 })
