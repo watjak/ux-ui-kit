@@ -41,3 +41,8 @@ test('checkPairs: an unknown kind is an error, never a silent pass', () => {
   assert.deepEqual(checkPairs(tokens, [{ fg: 'fg', bg: 'bg', kind: 'txt' }]), ['fg on bg: unknown kind txt'])
   assert.deepEqual(checkPairs(tokens, [{ fg: 'fg', bg: 'bg', kind: 'toString' }]), ['fg on bg: unknown kind toString'])
 })
+
+test('cssTokens reads a Tailwind v4 @theme block', () => {
+  const css = '@import "tailwindcss";\n@theme {\n  --color-ink: #061b31;\n  --radius-card: 12px;\n}\n'
+  assert.deepEqual(cssTokens(css, /@theme\s*\{([^}]*)\}/), { 'color-ink': '#061b31', 'radius-card': '12px' })
+})

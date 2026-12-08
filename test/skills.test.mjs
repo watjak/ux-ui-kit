@@ -6,7 +6,7 @@ import { SKELETON } from '../core/config.mjs'
 
 const root = new URL('../plugins/ux-ui-kit/', import.meta.url).pathname
 const skillsDir = join(root, 'skills')
-const SKILLS = ['ux-audit', 'ui-audit', 'design', 'ux-gate']
+const SKILLS = ['ux-audit', 'ui-audit', 'design', 'ux-gate', 'design-language', 'ux-init']
 const RULED = ['ux-audit', 'ui-audit', 'design']
 const THAI = /[฀-๿]/
 // Project words a generic skill must not carry. Latin words match whole words, case as written.
@@ -135,3 +135,49 @@ test('the rule templates say a kit P1 is never graded lower', () => {
     assert.match(severity, /never (?:graded|grade)[^.]*lower|never graded below P1/i, `${name} template`)
   }
 })
+
+test('design-language reads the config and the design rule file, and stops without them', () => {
+  const text = skill('design-language')
+  for (const s of ['.ux-ui-kit/config.json', '.ux-ui-kit/rules/design.md', "requireRules('.', 'design')"]) assert.ok(text.includes(s), s)
+  assert.match(text, /run ux-init/)
+  assert.match(text, /\bstop\b/i)
+  assert.match(text, /Urgency never waives/)
+})
+
+test('design-language pins designlang, uses ux-reference, and tags every value', () => {
+  const text = skill('design-language')
+  for (const s of ['designlang@13.4.1', 'ux-reference normalize', 'ux-reference diff', 'ux-reference drift', 'roles.json', 'map.json', 'reference.json']) {
+    assert.ok(text.includes(s), s)
+  }
+  for (const tag of ['measured', 'official-doc', 'community', 'inferred']) assert.ok(text.includes(`\`${tag}\``), tag)
+  assert.match(text, /never a (?:project )?dependency/i)
+})
+
+test('design-language keeps reference assets out and asks at most three questions', () => {
+  const text = skill('design-language')
+  assert.match(text, /logos?, photo/i)
+  assert.match(text, /font files?/i)
+  assert.ok(text.includes('raw/') && text.includes('shots/'), 'names the ignored folders')
+  assert.match(text, /at most three questions/i)
+  assert.match(text, /confirm(?:ed)? by (?:a |this project's )?walk/i)
+})
+
+test('ux-init writes config and rule files from the templates, marks guesses, never overwrites', () => {
+  const text = skill('ux-init')
+  for (const s of ['.ux-ui-kit/config.json', 'templates/rules/', '(assumed)', '.gitignore', '.ux-ui-kit/runs/']) assert.ok(text.includes(s), s)
+  for (const h of SKELETON) assert.ok(text.includes(h), h)
+  assert.match(text, /never overwrites?/i)
+  assert.match(text, /at most three questions/i)
+})
+
+test('ui-audit reads a reference diff when the project has one', () => {
+  const text = skill('ui-audit')
+  assert.ok(text.includes('ux-reference diff'))
+  assert.match(text, /R-REF/)
+})
+
+for (const name of ['design-language', 'ux-init']) {
+  test(`${name}: stays short`, () => {
+    assert.ok(skill(name).split('\n').length <= 150, `${name} is over 150 lines`)
+  })
+}

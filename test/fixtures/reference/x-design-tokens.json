@@ -1,0 +1,17 @@
+{
+  "$metadata": { "generator": "designlang", "version": "7.0.0", "source": "https://example.test" },
+  "primitive": {
+    "color": {
+      "brand": { "primary": { "$value": "#533afd", "$type": "color" } },
+      "text": { "text0": { "$value": "#061b31", "$type": "color" }, "text1": { "$value": "#64748d", "$type": "color" } }
+    },
+    "spacing": { "s0": { "$value": "4px", "$type": "dimension" }, "s1": { "$value": "24px", "$type": "dimension" } },
+    "fontSize": { "h2": { "$value": "56px", "$type": "dimension" }, "h1": { "$value": "48px", "$type": "dimension" } }
+  },
+  "semantic": {
+    "color": { "text": { "body": { "$value": "{primitive.color.text.text0}", "$type": "color" } } },
+    "typography": {
+      "heading": { "$value": { "fontFamily": "sohne-var", "fontSize": "48px", "fontWeight": "300", "lineHeight": "55.2px" }, "$type": "typography" }
+    }
+  }
+}

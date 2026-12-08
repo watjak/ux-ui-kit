@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0
+
+- Core: `ux-ui-kit/reference` normalises a reference product's design values (designlang output, the site's own
+  custom properties, community notes, official docs) into one `Reference`. Each value has an evidence tag
+  (`measured`, `official-doc`, `community`, `inferred`). A site variable beats designlang, then official docs, then
+  community, then inferred, and the values that lose stay in `conflicts`. Odd values become `flags` and are never fixed. designlang's generated ramps
+  are `inferred`, and its generated names never become ids. `tokenDiff` compares mapped project tokens (any colour
+  notation, px/rem, ms/s), `driftDiff` compares two runs.
+- Bin: `ux-reference normalize | diff | drift` prints a short summary and writes full detail to `--out`.
+- Config: `reference` gains `url`, `dir` and `designlang` (pinned version).
+- Skills: `design-language` (reference to the project's design language, tokens, research, patterns, shots) and
+  `ux-init` (lite: config and rule files). `ui-audit` reads a reference diff; `design` cites reference research
+  and pattern ids.
+
 ## 0.1.4
 
 - ux-audit walkthrough: two method lines. Trace every write of a button or chip on a surface judged from code, and

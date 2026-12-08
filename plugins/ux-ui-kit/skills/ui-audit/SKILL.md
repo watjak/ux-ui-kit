@@ -36,7 +36,7 @@ What comes from where:
 | Launching fictional data, routes, gallery | rule file `## How to run`, `gallery` in the config |
 | Touch floor, viewports, text scales, themes | the surface in `surfaces`, else `touchFloor`, `viewports`, `textScales`, `themes` |
 | Measure, lint and contrast commands | `commands.measure`, `commands.lint`, `commands.contrast` (when unset, the rule file's `## How to run`) |
-| Reference shots to compare against | `reference.shots` |
+| Reference shots and tokens to compare against | `reference.shots`, `reference.dir` (`reference.json`, `map.json`) |
 | Report language, where reports go | `language`, `paths.audits` |
 
 ## Inputs, in this order
@@ -51,15 +51,20 @@ Collect all of them before writing a finding. Score each area with [`references/
    its baseline is a finding.
 3. **Contrast.** Run `commands.contrast` (or the check the rule file's `## How to run` names), and compute any pair you see that it does not cover
    (hover, selected, disabled, text on a tint): text 4.5:1, marks 3:1, in every theme.
-4. **Spec and canvas.** Read what the product spec (`paths.spec`) promises for this screen; a promised
+4. **Reference diff.** When the config's `reference.dir` holds `reference.json` and `map.json`, run
+   `ux-reference diff --tokens <paths.tokens> --reference <dir>/reference.json --map <dir>/map.json`
+   (`npx --no-install ux-reference`, or `npx -y -p github:watjak/ux-ui-kit#v0.2.0 ux-reference`). Each
+   `different` or `missing` row is an R-REF finding (R-MOT for motion), P3, or P2 when the missing token
+   leaves a state unstyled. `near` is not a finding. Unmapped tokens are the project's own: never diff them.
+5. **Spec and canvas.** Read what the product spec (`paths.spec`) promises for this screen; a promised
    part the screen lacks is listed as "not built" (see the rubric). When the design exists only as a canvas board, audit the
    board before code: check every state it draws, every theme and the largest text.
-5. **Code.** Read the route and every component it renders: hand-written values, more than one primary
+6. **Code.** Read the route and every component it renders: hand-written values, more than one primary
    action, colour off its role, missing states, records without who and when.
-6. **Pixels.** Screenshots at every viewport, text scale and theme the config lists, fictional data only.
+7. **Pixels.** Screenshots at every viewport, text scale and theme the config lists, fictional data only.
    Look at rhythm, alignment and what draws the eye first, as each persona. Compare with the reference
    shots when the config has them.
-7. **Rubric.** Score each area 0 to 3 per screen; every miss becomes a finding with a rule id.
+8. **Rubric.** Score each area 0 to 3 per screen; every miss becomes a finding with a rule id.
 
 If the app cannot start, say so at the top of the report and mark visual checks UNVERIFIED.
 

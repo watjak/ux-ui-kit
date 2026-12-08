@@ -47,8 +47,10 @@ Do not skip ahead: a step's output is the next step's input.
    you follow, including the words (buttons, titles, messages) checked against the glossary. When no rule fits, add one with the next free id under its prefix, after checking it neither
    duplicates nor contradicts an existing rule. Borrow before inventing: name the research or pattern id
    (`paths.research`, `paths.patterns`) a new pattern comes from; take the idea, never another product's
-   look or assets.
-4. **Design-language tokens and components only.** Pick a page pattern from the design language, never invent
+   look or assets. A pattern `ux-ui-kit:design-language` took from a reference is a candidate until this
+   project's walk confirms it for its personas.
+4. **Design-language tokens and components only.** No design language yet: run `ux-ui-kit:design-language`
+   first. Pick a page pattern from the design language, never invent
    one. Build from the shared parts and tokens the design
    language lists. One primary action per screen; status in words beside colour. A value or component the
    design language lacks is added to the design language (and its gallery, `gallery` in the config) first,

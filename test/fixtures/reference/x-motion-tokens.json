@@ -1,0 +1,9 @@
+{
+  "duration": {
+    "xs": { "$value": "100ms", "$type": "duration", "ms": 100 },
+    "sm": { "$value": "250ms", "$type": "duration", "ms": 250, "$extensions": { "designlang.observed": true } }
+  },
+  "easing": {
+    "custom-311": { "$value": "cubic-bezier(0.45, 0.05, 0.55, 0.95)", "$type": "cubicBezier", "family": "custom" }
+  }
+}

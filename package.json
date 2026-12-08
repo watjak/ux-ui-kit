@@ -1,6 +1,6 @@
 {
   "name": "ux-ui-kit",
-  "version": "0.1.4",
+  "version": "0.2.0",
   "private": true,
   "description": "Private Claude Code plugin and dependency-free core for UX and UI audits",
   "type": "module",
@@ -16,9 +16,10 @@
     "./contrast": { "types": "./core/contrast.d.ts", "default": "./core/contrast.mjs" },
     "./config": { "types": "./core/config.d.ts", "default": "./core/config.mjs" },
     "./package.json": "./package.json",
-    "./measure": { "types": "./core/measure.d.ts", "default": "./core/measure.mjs" }
+    "./measure": { "types": "./core/measure.d.ts", "default": "./core/measure.mjs" },
+    "./reference": { "types": "./core/reference.d.ts", "default": "./core/reference.mjs" }
   },
-  "bin": { "ux-budgets": "core/bin/ux-budgets.mjs" },
+  "bin": { "ux-budgets": "core/bin/ux-budgets.mjs", "ux-reference": "core/bin/ux-reference.mjs" },
   "scripts": { "test": "node --test \"test/**/*.test.mjs\"" },
   "peerDependencies": { "playwright-core": ">=1.40" },
   "peerDependenciesMeta": { "playwright-core": { "optional": true } }

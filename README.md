@@ -22,7 +22,7 @@ Project tests use the core as a dev dependency in `package.json`:
 
 ```json
 "devDependencies": {
-  "ux-ui-kit": "github:watjak/ux-ui-kit#v0.1.4"
+  "ux-ui-kit": "github:watjak/ux-ui-kit#v0.2.0"
 }
 ```
 
@@ -35,10 +35,12 @@ Playwright page, and its types no longer import the package.
 ## What's inside
 
 - **Skills** (`plugins/ux-ui-kit/skills/`): `ux-audit` (walk tasks as personas), `ui-audit` (measured look
-  review), `design` (make a screen from the task), `ux-gate` (check a PR body for UX evidence).
+  review), `design` (make a screen from the task), `ux-gate` (check a PR body for UX evidence), `design-language` (take a
+  reference product apart into the project's design language), `ux-init` (lite: config and rule files).
 - **Core** (subpath exports, each also on the root export except `walk`): `ux-ui-kit/tasks`, `/sync`,
-  `/walk`, `/ratchet`, `/contrast`, `/config`, `/measure`, and `/package.json`.
-- **Bin:** `ux-budgets <runs-file>` prints the run log written when `UX_UI_KIT_RUNS` is set.
+  `/walk`, `/ratchet`, `/contrast`, `/config`, `/measure`, `/reference`, and `/package.json`.
+- **Bins:** `ux-budgets <runs-file>` prints the run log written when `UX_UI_KIT_RUNS` is set. `ux-reference`
+  normalises a reference product's design values and diffs project tokens against them.
 - **Adapters** (`plugins/ux-ui-kit/adapters/`): how a project wires the core to its runner
   (`electron-playwright`, `web-playwright`). Read `adapters/README.md` for what has run on a real app.
 - **Templates** (`plugins/ux-ui-kit/templates/rules/`): the rule files a project copies to `.ux-ui-kit/rules/`.

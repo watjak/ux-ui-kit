@@ -39,7 +39,16 @@ export type Config = {
   /** Route of the gallery page that renders every shared part, or null. */
   gallery?: string | null
   /** A reference product to compare with. */
-  reference?: { name?: string; shots?: string }
+  reference?: {
+    name?: string
+    /** Where reference screenshots live; for a third-party reference, an ignored folder. */
+    shots?: string
+    url?: string
+    /** Folder holding reference.json, roles.json and map.json (default `.ux-ui-kit/reference/<slug>/`). */
+    dir?: string
+    /** Pinned designlang version the builder runs through npx. */
+    designlang?: string
+  }
   /** Defaults to one surface built from the top-level platform, adapter, touchFloor and viewports. */
   surfaces: Surface[]
   [key: string]: unknown

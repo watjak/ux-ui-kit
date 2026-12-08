@@ -26,7 +26,7 @@ has no rule for it yet, and then the report proposes one.
 | R-WRD Words | Words from the glossary; buttons name the result; no internal jargon | pixels, glossary | P2 |
 | R-KEY Keyboard and focus | Every action reachable without a pointer where the platform has a keyboard; visible focus; escape closes overlays; nothing only on hover | by hand | P2 |
 | R-MOT Motion | Motion shows cause and effect; one moving thing at a time; durations from tokens; reduced motion respected; nothing loops for decoration | pixels, code read | P3 |
-| R-REF Reference | Matches the reference shots' shape where the project borrows one, without copying its assets | reference shots | P3 |
+| R-REF Reference | Matches the reference shots' shape where the project borrows one, without copying its assets; adopted tokens diff as equal | reference shots, `ux-reference diff` | P3 |
 
 A route that failed to load is scored **UNVERIFIED**, not 0.
 

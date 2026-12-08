@@ -1,0 +1,38 @@
+:root {
+  /* Colors — Primary */
+  --color-primary: #533afd;
+
+  /* Ramp — primary (base is 600) */
+  --color-primary-50: #dbeaff;
+  --color-primary-600: #533afd;
+
+  /* Colors — Neutrals */
+  --color-neutral-50: #000000;
+
+  /* Ramp — neutral (base is 700) */
+  --color-neutral-50: #eaf7ff;
+
+  /* Border Radius */
+  --radius-full: 28px;
+  --radius-full: 36px;
+  --radius-full: 100px;
+
+  /* Original Site Variables */
+  /* — colors — */
+  --hds-color-util-text-solid: #061b31;
+  --hds-color-core-neutral-975: #0d253d;
+  --hds-color-core-brand-600: #533afd;
+  /* — spacing — */
+  --hds-space-core-300: 24px;
+  --hds-font-heading-md-letterSpacing: -0.01em;
+  --hds-space-core-radius-lg: 16px;
+  /* — typography — */
+  --hds-font-heading-md-weight: 300;
+  --hds-font-heading-xl-lineHeight: 1.03;
+  /* — other — */
+  --navigation-duration: 240ms;
+  --navigation-easing: cubic-bezier(0.45,0.05,0.55,0.95);
+  /* — semantic — */
+  success: [object Object];
+
+}
