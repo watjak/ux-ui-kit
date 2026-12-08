@@ -58,6 +58,8 @@ other steps (`ux-ui-kit:design-language` for the last).
 In the language chosen in step 2. First line: what the project now has and the one next action (usually
 `ux-ui-kit:design-language` when no design language exists, else `ux-ui-kit:ui-audit` on the main screen).
 Then: the files written; each `(assumed)` line to check; paths left out because nothing exists there yet.
+Last, run `ux-doctor` (`npx --no-install ux-doctor`, or `npx -y -p github:watjak/ux-ui-kit#v0.3.0 ux-doctor`)
+and add its result: which skills are ready, which are blocked and why, and its `next:` line.
 
 ## Checklist
 

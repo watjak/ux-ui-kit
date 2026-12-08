@@ -39,9 +39,11 @@ Playwright page, and its types no longer import the package.
   reference product apart into the project's design language), `ux-init` (lite: config and rule files), `components` (plan shared parts, map them to the UI library,
   draw every state, build the gallery).
 - **Core** (subpath exports, each also on the root export except `walk`): `ux-ui-kit/tasks`, `/sync`,
-  `/walk`, `/ratchet`, `/contrast`, `/config`, `/measure`, `/reference`, and `/package.json`.
+  `/walk`, `/ratchet`, `/contrast`, `/config`, `/measure`, `/reference`, `/doctor`, and `/package.json`.
 - **Bins:** `ux-budgets <runs-file>` prints the run log written when `UX_UI_KIT_RUNS` is set. `ux-reference`
   normalises a reference product's design values and diffs project tokens against them.
+  `ux-doctor [skill ...]` lists what each skill needs from the project and is missing: `BLOCK` lines stop the
+  skill, `WARN` lines go to the owner in one message (exit 1 when a skill is blocked).
 - **Adapters** (`plugins/ux-ui-kit/adapters/`): how a project wires the core to its runner
   (`electron-playwright`, `web-playwright`). Read `adapters/README.md` for what has run on a real app.
 - **Templates** (`plugins/ux-ui-kit/templates/rules/`): the rule files a project copies to `.ux-ui-kit/rules/`.

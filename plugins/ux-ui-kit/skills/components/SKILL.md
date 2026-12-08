@@ -12,6 +12,12 @@ each maps to the UI library, and puts every one on the canvas and in the gallery
 ## Before anything else
 
 1. **Read `.ux-ui-kit/config.json`.** If it is missing, stop and say: "no .ux-ui-kit/config.json: run ux-init".
+   Then run `ux-doctor components` (`npx --no-install ux-doctor components`, or
+   `npx -y -p github:watjak/ux-ui-kit#v0.3.0 ux-doctor components`): a `BLOCK` line stops you, and you give its
+   `next:` action to the owner (when it names another kit skill, the output also checks that skill, and its
+   `WARN` lines join the same message); each `WARN` line goes into your one message to the owner, with your
+   proposal. It finds
+   gaps up front and never replaces reading the files below.
 2. **Read `.ux-ui-kit/rules/design.md` and check its headings yourself** (`## Who walks`, `## How to run`,
    `## Judgement rules`, `## Severity`, `## Output contract`, `## Checklist`). Missing file or heading: stop,
    name it, and point at `templates/rules/design.md` or run ux-init. A section that still holds only the

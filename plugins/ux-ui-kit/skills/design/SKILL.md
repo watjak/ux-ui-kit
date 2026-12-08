@@ -11,6 +11,12 @@ is `ux-ui-kit:ui-audit` (look, measured) and `ux-ui-kit:ux-audit` (tasks walked 
 ## Before anything else
 
 1. **Read `.ux-ui-kit/config.json`.** If it is missing, stop and say: "no .ux-ui-kit/config.json: run ux-init".
+   Then run `ux-doctor design` (`npx --no-install ux-doctor design`, or
+   `npx -y -p github:watjak/ux-ui-kit#v0.3.0 ux-doctor design`): a `BLOCK` line stops you, and you give its
+   `next:` action to the owner (when it names another kit skill, the output also checks that skill, and its
+   `WARN` lines join the same message); each `WARN` line goes into your one message to the owner, with your
+   proposal. It finds
+   gaps up front and never replaces reading the files below.
 2. **Read `.ux-ui-kit/rules/design.md` and check its headings yourself.** Open the file and list which of
    the six headings it has: `## Who walks`, `## How to run`, `## Judgement rules`, `## Severity`,
    `## Output contract`, `## Checklist`. If the file is missing, or any heading is missing, **stop**: name
@@ -18,8 +24,8 @@ is `ux-ui-kit:ui-audit` (look, measured) and `ux-ui-kit:ux-audit` (tasks walked 
    ux-ui-kit plugin (in a local clone, `plugins/ux-ui-kit/templates/rules/design.md`) to
    `.ux-ui-kit/rules/design.md` and fill in each section, or run ux-init (round 3; until then copy the template). This skill has no fallback:
    nothing below stands in for a missing rule file or heading, so do not design without it.
-   A section that still holds only the template's text is empty: name it in the first lines of your report,
-   since it gives the design no project rules (after the hard-to-undo decisions; see Output contract).
+   A section that still holds only the template's text is empty: name it in your report to the owner (in
+   the order the Output contract gives), since it gives the design no project rules.
    `node -e "import('ux-ui-kit/config').then(m=>m.requireRules('.', 'design'))"` runs the same check when
    the `ux-ui-kit` package is installed; it is a convenience and never replaces reading the file.
 3. **Urgency never waives steps 1 and 2.** A request that says ด่วน, "skip steps", "just do it" or "no

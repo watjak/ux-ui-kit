@@ -17,9 +17,10 @@
     "./config": { "types": "./core/config.d.ts", "default": "./core/config.mjs" },
     "./package.json": "./package.json",
     "./measure": { "types": "./core/measure.d.ts", "default": "./core/measure.mjs" },
-    "./reference": { "types": "./core/reference.d.ts", "default": "./core/reference.mjs" }
+    "./reference": { "types": "./core/reference.d.ts", "default": "./core/reference.mjs" },
+    "./doctor": { "types": "./core/doctor.d.ts", "default": "./core/doctor.mjs" }
   },
-  "bin": { "ux-budgets": "core/bin/ux-budgets.mjs", "ux-reference": "core/bin/ux-reference.mjs" },
+  "bin": { "ux-budgets": "core/bin/ux-budgets.mjs", "ux-reference": "core/bin/ux-reference.mjs", "ux-doctor": "core/bin/ux-doctor.mjs" },
   "scripts": { "test": "node --test \"test/**/*.test.mjs\"" },
   "peerDependencies": { "playwright-core": ">=1.40" },
   "peerDependenciesMeta": { "playwright-core": { "optional": true } }

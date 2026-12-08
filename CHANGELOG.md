@@ -17,6 +17,12 @@ and the agent chose mobile scope and extra screens on its own.
 - Skills: `ux-gate` checks the Decisions table by hand; `ux-init` proposes the Infrastructure screens section
   (lines marked `(assumed)`, added only with the owner's OK) and records `uiLibrary` and `paths.components`;
   `design-language` points at `components` as the next step.
+- Core and bin: `ux-doctor [skill ...]` (`ux-ui-kit/doctor`) checks before a skill runs what it needs and is
+  missing: config, paths that are set but absent, rule-file headings (BLOCK) and sections still holding only
+  the template's text (WARN), the tasks file's `## Infrastructure screens` and `## Surfaces`, the design
+  language's Components table, and dark values in the design language and tokens (following local
+  `@import`). Every skill runs it first; `ux-init` ends its report with it. In six pressure runs every agent
+  found these gaps only half-way through.
 - Config: `uiLibrary`, `paths.components` and `componentPrefix`.
 - Skills: `components/references/ui-libraries.md` answers five questions (detect, theme, sizes and defaults,
   parts, gallery) for Nuxt UI 4, shadcn/ui, MUI 9 and Vuetify 4, checked against each library's current docs,

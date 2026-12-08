@@ -238,3 +238,13 @@ test('components links a per-library reference that covers the five questions', 
   }
   assert.match(ref, /Checked against/)
 })
+
+test('every skill runs ux-doctor first; BLOCK stops, WARN goes to the owner', () => {
+  for (const name of ['ux-audit', 'ui-audit', 'design', 'components', 'design-language', 'ux-gate']) {
+    const text = skill(name)
+    assert.ok(text.includes(`ux-doctor ${name}`), `${name} runs ux-doctor ${name}`)
+    assert.match(text, /`BLOCK` line stops you/, name)
+    assert.match(text, /never replaces reading the files/, name)
+  }
+  assert.ok(skill('ux-init').includes('ux-doctor'))
+})

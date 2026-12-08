@@ -11,6 +11,12 @@ screen change that was never walked, measured or tied to a task.
 ## Before anything else
 
 1. **Read `.ux-ui-kit/config.json`.** If it is missing, stop and say: "no .ux-ui-kit/config.json: run ux-init".
+   Then run `ux-doctor ux-gate` (`npx --no-install ux-doctor ux-gate`, or
+   `npx -y -p github:watjak/ux-ui-kit#v0.3.0 ux-doctor ux-gate`): a `BLOCK` line stops you, and you give its
+   `next:` action to the owner (when it names another kit skill, the output also checks that skill, and its
+   `WARN` lines join the same message); each `WARN` line goes into your one message to the owner, with your
+   proposal. It finds
+   gaps up front and never replaces reading the files below.
 2. **Precedence:** the project's `AGENTS.md` / `CLAUDE.md` first, then this skill. If the project's files
    name more evidence fields, add them; they never remove one of the six below.
 

@@ -12,6 +12,12 @@ making a new screen is `ux-ui-kit:design`.
 ## Before anything else
 
 1. **Read `.ux-ui-kit/config.json`.** If it is missing, stop and say: "no .ux-ui-kit/config.json: run ux-init".
+   Then run `ux-doctor ui-audit` (`npx --no-install ux-doctor ui-audit`, or
+   `npx -y -p github:watjak/ux-ui-kit#v0.3.0 ux-doctor ui-audit`): a `BLOCK` line stops you, and you give its
+   `next:` action to the owner (when it names another kit skill, the output also checks that skill, and its
+   `WARN` lines join the same message); each `WARN` line goes into your one message to the owner, with your
+   proposal. It finds
+   gaps up front and never replaces reading the files below.
 2. **Read `.ux-ui-kit/rules/ui-audit.md` and check its headings yourself.** Open the file and list which of
    the six headings it has: `## Who walks`, `## How to run`, `## Judgement rules`, `## Severity`,
    `## Output contract`, `## Checklist`. If the file is missing, or any heading is missing, **stop**: name
